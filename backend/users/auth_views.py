@@ -52,9 +52,16 @@ class LoginView(APIView):
     throttle_scope = 'login'
 
     def post(self, request):
-        email = request.data.get('email')
-        password = request.data.get('password')
+        email = (request.data.get('email') or '').strip()
+        password = request.data.get('password') or ''
         user = authenticate(request, username=email, password=password)
+        if not user and email:
+            # Email addresses are case-insensitive. If the account was registered
+            # with different casing (or a stray space was typed), match it and
+            # retry against the stored email so a correct password still logs in.
+            match = User.objects.filter(email__iexact=email).first()
+            if match:
+                user = authenticate(request, username=match.email, password=password)
         if not user:
             return Response({'detail': 'Invalid credentials.'}, status=status.HTTP_401_UNAUTHORIZED)
         if settings.REQUIRE_EMAIL_VERIFICATION and not user.email_verified:
