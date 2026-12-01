@@ -15,6 +15,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['email', 'password', 'full_name']
 
+    def validate_email(self, value):
+        # Store emails normalized (trimmed + lowercased) so login works regardless
+        # of the casing the user types, and to avoid near-duplicate accounts.
+        email = (value or '').strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return email
+
     def validate_password(self, value):
         # Enforce Django's password validators (length, common/numeric checks)
         # at registration, not only on change/reset.
