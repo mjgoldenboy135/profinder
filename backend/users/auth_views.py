@@ -64,12 +64,10 @@ class LoginView(APIView):
                 user = authenticate(request, username=match.email, password=password)
         if not user:
             return Response({'detail': 'Invalid credentials.'}, status=status.HTTP_401_UNAUTHORIZED)
-        if settings.REQUIRE_EMAIL_VERIFICATION and not user.email_verified:
-            return Response(
-                {'detail': 'Please verify your email before logging in. Check your inbox for the verification link.',
-                 'verification_required': True, 'email': user.email},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        # Email verification is a soft, in-app nudge (a profile banner + "resend"
+        # button), not a login wall. A correct password always logs the user in,
+        # even if the verification email never arrived, so a flaky inbox or email
+        # provider can never lock people out of their own account.
         return _auth_response(user, request)
 
 
@@ -82,19 +80,16 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
+        # Log the new user in immediately. If email is configured, we still
+        # send a verification link as a soft nudge (the profile shows a "verify
+        # your email" banner), but we never block account access on it.
         if settings.REQUIRE_EMAIL_VERIFICATION:
             user.email_verified = False
             user.save(update_fields=['email_verified'])
             send_verification_email(user, request)
-            return Response(
-                {'message': 'Account created. Check your email for a verification link to activate your account.',
-                 'verification_required': True, 'email': user.email},
-                status=status.HTTP_201_CREATED,
-            )
-
-        # Verification disabled (e.g. no email configured): log in immediately.
-        user.email_verified = True
-        user.save(update_fields=['email_verified'])
+        else:
+            user.email_verified = True
+            user.save(update_fields=['email_verified'])
         return _auth_response(user, request, http_status=status.HTTP_201_CREATED)
 
 
