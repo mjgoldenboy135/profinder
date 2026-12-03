@@ -76,6 +76,14 @@ else:
     import dj_database_url
     DATABASES = {'default': dj_database_url.parse(DATABASE_URL)}
 
+# Optional secondary connection used only for a one-off data migration to Neon
+# (see the `copy_to_neon` management command). Harmless when unset: no 'neon'
+# alias exists and nothing references it during normal operation.
+NEON_DATABASE_URL = config('NEON_DATABASE_URL', default='')
+if NEON_DATABASE_URL:
+    import dj_database_url as _djdb
+    DATABASES['neon'] = _djdb.parse(NEON_DATABASE_URL, ssl_require=True)
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
