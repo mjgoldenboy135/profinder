@@ -6,15 +6,12 @@
 # are required — the frontend is wired to the backend automatically.
 #
 # It creates:
-#   * profinder-db      - managed PostgreSQL database
 #   * profinder-backend - Django API + chat WebSocket (Daphne ASGI server)
 #   * profinder        - the Next.js app
-
-databases:
-  - name: profinder-db
-    plan: free
-    databaseName: profinder
-    user: profinder
+#
+# The database is an external Neon Postgres (free tier). Set DATABASE_URL in the
+# Render dashboard (Environment) to the Neon connection string — it is marked
+# `sync: false` below so the blueprint never overwrites it.
 
 services:
   - type: web
@@ -34,10 +31,10 @@ services:
         value: "False"
       - key: ALLOWED_HOSTS
         value: ".onrender.com,localhost,127.0.0.1"
+      # External Neon Postgres connection string. Set in the Render dashboard;
+      # never stored in the repo. sync:false keeps blueprint syncs from clearing it.
       - key: DATABASE_URL
-        fromDatabase:
-          name: profinder-db
-          property: connectionString
+        sync: false
       - key: CORS_ALLOWED_ORIGIN_REGEXES
         value: "^https://.*\\.onrender\\.com$"
       - key: WS_ALLOWED_ORIGINS
