@@ -1,6 +1,6 @@
 {
   "packageId": "com.profinderhome.app",
-  "host": "www.profinderhome.com",
+  "host": "www.profinder24.com",
   "name": "Profinder",
   "launcherName": "Profinder",
   "display": "standalone",
@@ -14,25 +14,25 @@
   "backgroundColor": "#ffffff",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://www.profinderhome.com/icons/icon-512.png",
-  "maskableIconUrl": "https://www.profinderhome.com/icons/icon-maskable-512.png",
+  "iconUrl": "https://www.profinder24.com/icons/icon-512.png",
+  "maskableIconUrl": "https://www.profinder24.com/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
     "alias": "profinder"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://www.profinderhome.com/manifest.webmanifest",
+  "webManifestUrl": "https://www.profinder24.com/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://www.profinderhome.com/",
+  "fullScopeUrl": "https://www.profinder24.com/",
   "minSdkVersion": 21,
   "fingerprints": [],
-  "additionalTrustedOrigins": ["https://profinderhome.com"]
+  "additionalTrustedOrigins": ["https://profinder24.com"]
 }
