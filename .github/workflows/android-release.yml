@@ -25,12 +25,15 @@ on:
         description: "Version code (integer, must increase each release)"
         required: false
         default: ""
-  # Also build automatically when a release tag like "android-v1.0.1" is pushed,
-  # so a bundle can be produced without using the Actions "Run workflow" button.
-  # The version comes from android/twa-manifest.json (no dispatch inputs here).
+  # Also build automatically when Android config or this workflow changes on
+  # master, so a bundle is produced without using the Actions "Run workflow"
+  # button. The version comes from android/twa-manifest.json (no dispatch
+  # inputs here). Bump appVersionCode in twa-manifest.json for each release.
   push:
-    tags:
-      - "android-v*"
+    branches: [master]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-release.yml"
 
 jobs:
   build:
