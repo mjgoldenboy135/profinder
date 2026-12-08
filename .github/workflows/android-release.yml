@@ -93,15 +93,23 @@ jobs:
           # Pre-accept SDK licenses so Bubblewrap can pull any missing build-tools.
           yes | "$CLT/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
-      - name: Apply version overrides
+      - name: Apply version (auto-increment so every build is uploadable to Play)
         working-directory: android
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          IN_VN: ${{ github.event.inputs.versionName }}
+          IN_VC: ${{ github.event.inputs.versionCode }}
         run: |
-          if [ -n "${{ github.event.inputs.versionName }}" ]; then
-            node -e "const f='twa-manifest.json';const m=require('./'+f);m.appVersionName='${{ github.event.inputs.versionName }}';require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
-          fi
-          if [ -n "${{ github.event.inputs.versionCode }}" ]; then
-            node -e "const f='twa-manifest.json';const m=require('./'+f);m.appVersionCode=Number('${{ github.event.inputs.versionCode }}');require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
-          fi
+          # Play requires a strictly higher versionCode for every upload. Rather
+          # than rely on a manual bump (easy to forget), derive it from the
+          # monotonic GitHub run number, offset to clear any earlier manual
+          # codes. A manual "Run workflow" can still override either value.
+          VC="$IN_VC"; VN="$IN_VN"
+          [ -z "$VC" ] && VC=$((1000 + RUN_NUMBER))
+          [ -z "$VN" ] && VN="1.0.$RUN_NUMBER"
+          echo "Using versionName=$VN versionCode=$VC"
+          VN="$VN" VC="$VC" node -e "const f='twa-manifest.json';const m=require('./'+f);m.appVersionName=process.env.VN;m.appVersionCode=Number(process.env.VC);require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
+          grep -E "appVersionName|appVersionCode" twa-manifest.json
 
       - name: Build and sign
         working-directory: android
